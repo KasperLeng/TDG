@@ -68,3 +68,6 @@ All visuals are drawn in code using pixel-style rendering, with no external game
 - `1`: select Archer tower
 - `2`: select Mage tower
 - `3`: select Cannon tower
+
+<img width="2016" height="1070" alt="image" src="https://github.com/user-attachments/assets/f32b31b9-2558-4fb2-848a-25c3fdf232ed" />
+
