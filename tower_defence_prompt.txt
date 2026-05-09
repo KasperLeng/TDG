@@ -1,0 +1,160 @@
+Build a fully playable pixelated fantasy tower defence game using React for UI and HTML5 Canvas for the game world. All art should be rendered programmatically using pixel-style drawing with no external image assets — use Canvas drawing primitives and pixel grid techniques to create a retro 8-bit/16-bit aesthetic. Bootstrap with "npm create vite@latest" using the React + TypeScript template. Install no game libraries — use only React, the Canvas API, and standard TypeScript.
+
+FILE STRUCTURE:
+
+src/
+  App.tsx                  - Root component, game state provider
+  main.tsx
+  game/
+    GameCanvas.tsx         - Main canvas renderer, game loop lives here
+    engine/
+      gameLoop.ts          - requestAnimationFrame loop, delta time
+      renderer.ts          - All canvas draw calls (towers, enemies, projectiles, grid)
+      pathfinding.ts       - Waypoint-based enemy pathing
+      collision.ts         - Projectile-enemy hit detection
+    entities/
+      Tower.ts             - Tower class (type, position, range, damage, cooldown)
+      Enemy.ts             - Enemy class (type, health, speed, path progress)
+      Projectile.ts        - Projectile class (origin, target, speed, damage)
+    maps/
+      level1.ts            - Tile map definition (path tiles, buildable tiles, waypoints)
+    constants.ts           - TILE_SIZE, grid dimensions, tower/enemy stats, wave definitions
+  ui/
+    HUD.tsx                - Gold, lives, wave counter overlay
+    TowerPanel.tsx         - Tower selection sidebar
+    WaveButton.tsx         - Send Wave button
+    GameOverScreen.tsx     - Win/lose modal
+  hooks/
+    useGameState.ts        - Central game state (towers, enemies, gold, lives, wave)
+    useInput.ts            - Mouse click to grid cell selection
+
+GRID AND MAP:
+
+Use a tile-based grid of 24x16 tiles at 40px each, making the canvas 960x640 pixels. There are two tile types: path tiles (dirt/cobblestone look, enemies walk here) and buildable tiles (grass, towers go here). Define a pre-built winding path from the left edge to the right edge as an array of {x, y} waypoints in level1.ts. Render a pixel-art castle at the path end on the right side and a dark forest entrance at the start on the left side. Draw all sprites using ctx.fillRect calls at 4-8px per pixel. Set ctx.imageSmoothingEnabled = false on the canvas context.
+
+TOWERS:
+
+Archer Tower - costs 50 gold, deals 15 damage, range 3 tiles, fires fast, single target. Draw in brown and green pixel colours.
+Mage Tower - costs 100 gold, deals 40 damage, range 2 tiles, fires slowly, slows the target enemy by 30% for 1 second. Draw in purple and blue pixel colours.
+Cannon Tower - costs 150 gold, deals 80 damage, range 2.5 tiles, fires very slowly, deals splash damage in a 1-tile radius. Draw in grey and red pixel colours.
+
+Tower rules: towers animate so their barrel or staff rotates to face the current target. Towers cannot be placed on path tiles or on top of each other. Clicking a placed tower shows its stats and a Sell button that returns 50% of the tower cost. Clicking a buildable tile while a tower type is selected places it and deducts gold.
+
+ENEMIES:
+
+Orc - 80 HP, medium speed, rewards 10 gold on death, drawn in green pixels, no special ability.
+Troll - 250 HP, slow speed, rewards 25 gold on death, drawn in dark grey pixels, regenerates 5 HP per second.
+Goblin - 40 HP, fast speed, rewards 8 gold on death, drawn in yellow-green pixels, has a 15% chance to dodge each projectile.
+
+Enemy rules: enemies follow the waypoint path exactly. Render a health bar above each enemy that goes from red when low to green when full. When an enemy reaches the castle, the player loses 1 life and the enemy is removed.
+
+PROJECTILES:
+
+Archer fires a small pixel arrow that travels in a straight line to the target. Mage fires a glowing purple orb with a pixel shimmer trail. Cannon fires a slow cannonball that on impact renders a pixel explosion and deals AoE damage to all enemies within 1 tile.
+
+WAVES:
+
+The player starts with 20 lives and 150 gold. There are 10 waves total, with each wave increasing enemy count and mixing in harder enemy types. Define wave composition in constants.ts as an array of objects with type, count, and spawnInterval fields. Between waves the player can place towers freely and a Send Next Wave button starts the next wave. After wave 10 display a Victory screen. If lives reach 0 display a Game Over screen.
+
+GAME LOOP (inside gameLoop.ts, runs every frame):
+1. Update enemies: advance along path based on speed multiplied by deltaTime
+2. Update towers: find nearest enemy in range, rotate toward it, fire if cooldown has elapsed
+3. Update projectiles: move toward target, check collision each frame
+4. On projectile hit: apply damage and any effects, remove projectile
+5. On enemy death: award gold, remove enemy from array
+6. Check win and lose conditions
+7. Call renderer.ts to draw the full frame
+
+UI AND HUD:
+
+Render the HUD as a React overlay on top of the canvas, not on the canvas itself. The top bar shows wave number, lives with a heart icon, gold with a coin icon, and a game speed toggle between 1x and 2x. The right sidebar is the tower selection panel showing a pixel-art preview of each tower, its name, cost, and key stats. Highlight the currently selected tower. When a tower is selected, show a ghost preview of it following the mouse cursor on the canvas, tinted green if the tile is valid for placement and red if it is not. Use the Google Font "Press Start 2P" for all UI text. Style all UI with a dark fantasy colour palette: deep navy, stone grey, gold, and crimson accents.
+
+VISUAL STYLE:
+
+Animate enemies with a simple 2-frame walk cycle, alternating every 300ms. Flash a bright highlight on a tower for 100ms when it fires. Add a subtle screen-edge vignette and a scanline overlay using semi-transparent horizontal stripes across the canvas for a retro CRT feel. Draw subtle 1px dark lines between tiles as borders.
+
+KEYBOARD SHORTCUTS:
+
+Space bar sends the next wave. Escape deselects the current tower. Keys 1, 2, and 3 select the Archer, Mage, and Cannon towers respectively.
+
+Include a README.md with setup instructions, a description of all mechanics, and the keyboard shortcuts listed above.
+Build a fully playable pixelated fantasy tower defence game using React for UI and HTML5 Canvas for the game world. All art should be rendered programmatically using pixel-style drawing with no external image assets — use Canvas drawing primitives and pixel grid techniques to create a retro 8-bit/16-bit aesthetic. Bootstrap with "npm create vite@latest" using the React + TypeScript template. Install no game libraries — use only React, the Canvas API, and standard TypeScript.
+
+FILE STRUCTURE:
+
+src/
+  App.tsx                  - Root component, game state provider
+  main.tsx
+  game/
+    GameCanvas.tsx         - Main canvas renderer, game loop lives here
+    engine/
+      gameLoop.ts          - requestAnimationFrame loop, delta time
+      renderer.ts          - All canvas draw calls (towers, enemies, projectiles, grid)
+      pathfinding.ts       - Waypoint-based enemy pathing
+      collision.ts         - Projectile-enemy hit detection
+    entities/
+      Tower.ts             - Tower class (type, position, range, damage, cooldown)
+      Enemy.ts             - Enemy class (type, health, speed, path progress)
+      Projectile.ts        - Projectile class (origin, target, speed, damage)
+    maps/
+      level1.ts            - Tile map definition (path tiles, buildable tiles, waypoints)
+    constants.ts           - TILE_SIZE, grid dimensions, tower/enemy stats, wave definitions
+  ui/
+    HUD.tsx                - Gold, lives, wave counter overlay
+    TowerPanel.tsx         - Tower selection sidebar
+    WaveButton.tsx         - Send Wave button
+    GameOverScreen.tsx     - Win/lose modal
+  hooks/
+    useGameState.ts        - Central game state (towers, enemies, gold, lives, wave)
+    useInput.ts            - Mouse click to grid cell selection
+
+GRID AND MAP:
+
+Use a tile-based grid of 24x16 tiles at 40px each, making the canvas 960x640 pixels. There are two tile types: path tiles (dirt/cobblestone look, enemies walk here) and buildable tiles (grass, towers go here). Define a pre-built winding path from the left edge to the right edge as an array of {x, y} waypoints in level1.ts. Render a pixel-art castle at the path end on the right side and a dark forest entrance at the start on the left side. Draw all sprites using ctx.fillRect calls at 4-8px per pixel. Set ctx.imageSmoothingEnabled = false on the canvas context.
+
+TOWERS:
+
+Archer Tower - costs 50 gold, deals 15 damage, range 3 tiles, fires fast, single target. Draw in brown and green pixel colours.
+Mage Tower - costs 100 gold, deals 40 damage, range 2 tiles, fires slowly, slows the target enemy by 30% for 1 second. Draw in purple and blue pixel colours.
+Cannon Tower - costs 150 gold, deals 80 damage, range 2.5 tiles, fires very slowly, deals splash damage in a 1-tile radius. Draw in grey and red pixel colours.
+
+Tower rules: towers animate so their barrel or staff rotates to face the current target. Towers cannot be placed on path tiles or on top of each other. Clicking a placed tower shows its stats and a Sell button that returns 50% of the tower cost. Clicking a buildable tile while a tower type is selected places it and deducts gold.
+
+ENEMIES:
+
+Orc - 80 HP, medium speed, rewards 10 gold on death, drawn in green pixels, no special ability.
+Troll - 250 HP, slow speed, rewards 25 gold on death, drawn in dark grey pixels, regenerates 5 HP per second.
+Goblin - 40 HP, fast speed, rewards 8 gold on death, drawn in yellow-green pixels, has a 15% chance to dodge each projectile.
+
+Enemy rules: enemies follow the waypoint path exactly. Render a health bar above each enemy that goes from red when low to green when full. When an enemy reaches the castle, the player loses 1 life and the enemy is removed.
+
+PROJECTILES:
+
+Archer fires a small pixel arrow that travels in a straight line to the target. Mage fires a glowing purple orb with a pixel shimmer trail. Cannon fires a slow cannonball that on impact renders a pixel explosion and deals AoE damage to all enemies within 1 tile.
+
+WAVES:
+
+The player starts with 20 lives and 150 gold. There are 10 waves total, with each wave increasing enemy count and mixing in harder enemy types. Define wave composition in constants.ts as an array of objects with type, count, and spawnInterval fields. Between waves the player can place towers freely and a Send Next Wave button starts the next wave. After wave 10 display a Victory screen. If lives reach 0 display a Game Over screen.
+
+GAME LOOP (inside gameLoop.ts, runs every frame):
+1. Update enemies: advance along path based on speed multiplied by deltaTime
+2. Update towers: find nearest enemy in range, rotate toward it, fire if cooldown has elapsed
+3. Update projectiles: move toward target, check collision each frame
+4. On projectile hit: apply damage and any effects, remove projectile
+5. On enemy death: award gold, remove enemy from array
+6. Check win and lose conditions
+7. Call renderer.ts to draw the full frame
+
+UI AND HUD:
+
+Render the HUD as a React overlay on top of the canvas, not on the canvas itself. The top bar shows wave number, lives with a heart icon, gold with a coin icon, and a game speed toggle between 1x and 2x. The right sidebar is the tower selection panel showing a pixel-art preview of each tower, its name, cost, and key stats. Highlight the currently selected tower. When a tower is selected, show a ghost preview of it following the mouse cursor on the canvas, tinted green if the tile is valid for placement and red if it is not. Use the Google Font "Press Start 2P" for all UI text. Style all UI with a dark fantasy colour palette: deep navy, stone grey, gold, and crimson accents.
+
+VISUAL STYLE:
+
+Animate enemies with a simple 2-frame walk cycle, alternating every 300ms. Flash a bright highlight on a tower for 100ms when it fires. Add a subtle screen-edge vignette and a scanline overlay using semi-transparent horizontal stripes across the canvas for a retro CRT feel. Draw subtle 1px dark lines between tiles as borders.
+
+KEYBOARD SHORTCUTS:
+
+Space bar sends the next wave. Escape deselects the current tower. Keys 1, 2, and 3 select the Archer, Mage, and Cannon towers respectively.
+
+Include a README.md with setup instructions, a description of all mechanics, and the keyboard shortcuts listed above.
